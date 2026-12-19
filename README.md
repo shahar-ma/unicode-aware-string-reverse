@@ -101,7 +101,7 @@ Benchmark results (raw `.csv`/`.md`/`.html`) are written automatically to `Bench
 
 ## Requirements
 
-- .NET 10
+- .NET 11
 - xUnit (test project)
 - BenchmarkDotNet (benchmark project)
 
