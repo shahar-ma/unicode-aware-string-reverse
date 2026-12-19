@@ -62,6 +62,9 @@ Rather than silently produce a non-invertible result, `Reverse` throws `Argument
 Shared.Services/                 Production library (StringExtensions.Reverse and friends)
 Shared.Services.Test/            xUnit tests: edge cases + randomized stress/fuzz tests
 Shared.Services.Benchmark/       BenchmarkDotNet suites
+Directory.Build.props            Shared build settings (target framework, analyzers, warnings policy)
+Directory.Packages.props         Central Package Management (all NuGet versions, grouped by project)
+global.json                      Pinned .NET SDK band
 ```
 
 Test and benchmark data generators share the same boundary constants and Unicode-category helpers as the production code (via `internal` + `InternalsVisibleTo`), so synthetic test data can't silently drift out of sync with the algorithm it's exercising.
@@ -69,7 +72,7 @@ Test and benchmark data generators share the same boundary constants and Unicode
 ## Testing
 
 ```
-dotnet test
+dotnet test Shared.Services.slnx -c Release
 ```
 
 Covers:
@@ -99,9 +102,15 @@ Benchmark results (raw `.csv`/`.md`/`.html`) are written automatically to `Bench
 - **Well-formed input is assumed** beyond the specific orphan-leading-mark guard. Unpaired surrogates *elsewhere* in a string are handled gracefully (treated as their own single-unit cluster, no crash, no round-trip break) but a string is not validated as well-formed UTF-16 in general.
 - **Raw-byte fuzz testing** (reinterpreting arbitrary binary data directly as UTF-16 code units to hunt for crashes on adversarial input) was deliberately scoped out of this pass and left for a future effort.
 
+## Development
+
+The solution targets .NET 11 (single-target by design; this library exists to challenge the built-in `Reverse` method on speed with correct grapheme handling, not for NuGet distribution). The SDK band is pinned in `global.json`. Package versions are centralized in `Directory.Packages.props`, grouped by consuming project; the library itself has no package dependencies. The library's public and internal surface is fully XML-documented, enforced as a build error via `.editorconfig`, and warnings fail Release and CI builds while local Debug builds stay lenient.
+
+GitHub Actions CI restores, builds Release, runs the tests, and checks for vulnerable packages on every push to `main` and every pull request. Dependabot proposes weekly NuGet and GitHub Actions updates. CodeQL runs via GitHub's default setup.
+
 ## Requirements
 
-- .NET 11
+- .NET 11 SDK (band pinned in `global.json`)
 - xUnit (test project)
 - BenchmarkDotNet (benchmark project)
 
