@@ -1,0 +1,15 @@
+root = true
+
+# The library's public and internal surface is fully XML-documented.
+# Make missing or malformed documentation a build error there, so new
+# members cannot slip in undocumented. Test and benchmark code is exempt.
+[Shared.Services/**/*.cs]
+dotnet_diagnostic.CS1591.severity = error
+dotnet_diagnostic.CS1572.severity = error
+dotnet_diagnostic.CS1573.severity = error
+dotnet_diagnostic.CS1574.severity = error
+dotnet_diagnostic.CS1587.severity = error
+
+# Generated resource designer: not hand-documented.
+[Shared.Services/SharedResources.Designer.cs]
+dotnet_diagnostic.CS1591.severity = none
