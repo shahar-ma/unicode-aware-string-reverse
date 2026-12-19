@@ -10,6 +10,10 @@
     <!-- XML documentation is generated for the library only; the benchmark
          and test projects are not documented to that standard. -->
     <GenerateDocumentationFile Condition="'$(MSBuildProjectName)' == 'Shared.Services'">true</GenerateDocumentationFile>
+    <!-- Documentation warnings are errors in the library regardless of
+         configuration. The .editorconfig states the same policy for
+         editors; this property is what the compiler enforces. -->
+    <WarningsAsErrors Condition="'$(MSBuildProjectName)' == 'Shared.Services'">CS1591;CS1572;CS1573;CS1574;CS1587</WarningsAsErrors>
   </PropertyGroup>
 
   <!-- Warnings fail Release and CI builds; local Debug builds stay lenient.
