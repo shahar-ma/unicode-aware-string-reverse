@@ -1,0 +1,21 @@
+<Project>
+
+  <!-- Shared build settings for every project in the solution. Project files
+       keep only what is specific to them. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- XML documentation is generated for the library only; the benchmark
+         and test projects are not documented to that standard. -->
+    <GenerateDocumentationFile Condition="'$(MSBuildProjectName)' == 'Shared.Services'">true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Warnings fail Release and CI builds; local Debug builds stay lenient.
+       GitHub Actions sets CI=true automatically. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' or '$(CI)' == 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>
