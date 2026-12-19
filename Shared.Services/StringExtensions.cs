@@ -3,6 +3,39 @@ using System.Text;
 
 namespace Shared.Services;
 
+/// <summary>
+/// Correctness-first, allocation-conscious string reversal that is aware
+/// of grapheme clusters: UTF-16 surrogate pairs (astral characters such
+/// as emoji) and combining character sequences (a base character plus
+/// its diacritics) are treated as single, indivisible units and are
+/// never corrupted by reversal.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The built-in reversal helpers operate on UTF-16 code units, which
+/// silently breaks surrogate pairs into unpaired halves and detaches
+/// combining marks from their base characters. This class exists to
+/// match their speed on the overwhelming common case while staying
+/// correct on the cases they get wrong.
+/// </para>
+/// <para>
+/// <see cref="Reverse(string)"/> dispatches by content: pure ASCII and
+/// other text without surrogate pairs or combining marks take a direct
+/// SIMD-accelerated code-unit reversal, while cluster-bearing text is
+/// reversed cluster by cluster in a single forward pass. No path
+/// allocates beyond the single returned string.
+/// </para>
+/// <para>
+/// The contract guarantees round-trip correctness
+/// (<c>s == s.Reverse().Reverse()</c>) for well-formed text, and fails
+/// loudly with <see cref="ArgumentException"/> for the one input shape
+/// where that guarantee cannot hold: a string beginning with an orphan
+/// combining mark. Internal members are shared with the test and
+/// benchmark projects via <c>InternalsVisibleTo</c>, so synthetic test
+/// data is generated from the same boundary constants and Unicode
+/// helpers the algorithm itself uses.
+/// </para>
+/// </remarks>
 public static class StringExtensions
 {
     internal const int LatinCapitalLetterLjWithCaron = 0x0310;
@@ -15,7 +48,8 @@ public static class StringExtensions
     internal const int MinSurrogatePairValue = 0x10000;
     internal const int MinUnicodeValue = 0x00A1;
     /// <summary>
-    /// String reversal by using string.Create
+    /// Reverses a string by grapheme cluster, keeping surrogate pairs
+    /// and combining marks intact.
     /// </summary>
     /// <param name="content">The input string. May be null or empty.</param>
     /// <returns>
@@ -74,7 +108,9 @@ public static class StringExtensions
                      or UnicodeCategory.EnclosingMark;
 
     /// <summary>
-    /// String reversal by using Array.Reverse
+    /// Reverses a string by UTF-16 code unit, without grapheme-cluster
+    /// awareness. Baseline for tests and benchmarks; not safe for text
+    /// containing surrogate pairs or combining marks.
     /// </summary>
     /// <param name="content">The input string. May be null or empty.</param>
     /// <returns>A new reversed string</returns>
