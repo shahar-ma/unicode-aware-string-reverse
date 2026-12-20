@@ -7,7 +7,11 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
-    <PackageReference Include="Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers" />
+    <!-- ExcludeAssets="build": the package's targets inject raw assembly
+         references, including a bundled System.Collections.Immutable that
+         conflicts with the .NET 11 framework copy and shows as unresolved
+         in Visual Studio. The lib assets provide the diagnoser assemblies. -->
+    <PackageReference Include="Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers" ExcludeAssets="build" />
   </ItemGroup>
 
   <ItemGroup>
